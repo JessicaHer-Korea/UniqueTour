@@ -1,7 +1,7 @@
 // components/map/MapView.tsx
 'use client'
-import 'mapbox-gl/dist/mapbox-gl.css'
-import mapboxgl from 'mapbox-gl'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import maplibregl from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -11,13 +11,14 @@ import { THEME_PALETTE } from '@/lib/themes/palette'
 import { ApiSpotsList, type ApiSpot } from '@/lib/api/schemas/spot'
 
 const JEJU_CENTER: [number, number] = [126.5312, 33.4996]
+const TILE_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
 
 export function MapView({ locale }: { locale: string }) {
   const t = useTranslations('map')
   const params = useSearchParams()
   const themes = params.getAll('theme')
   const containerRef = useRef<HTMLDivElement>(null)
-  const mapRef = useRef<mapboxgl.Map | null>(null)
+  const mapRef = useRef<maplibregl.Map | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [spots, setSpots] = useState<ApiSpot[]>([])
 
@@ -37,17 +38,18 @@ export function MapView({ locale }: { locale: string }) {
   // 2) Init map once
   useEffect(() => {
     if (!containerRef.current) return
-    const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN
-    if (!token) { setError('NO_TOKEN'); return }
-    mapboxgl.accessToken = token
-    const map = new mapboxgl.Map({
+    const map = new maplibregl.Map({
       container: containerRef.current,
-      style: 'mapbox://styles/mapbox/streets-v12',
+      style: TILE_STYLE,
       center: JEJU_CENTER,
       zoom: 9,
     })
-    map.addControl(new mapboxgl.NavigationControl(), 'top-right')
-    map.on('error', () => setError('LOAD_FAILED'))
+    map.addControl(new maplibregl.NavigationControl(), 'top-right')
+    map.on('error', (e) => {
+      // Tile-load failures bubble through here. Only flip to fallback for
+      // hard style-load failures so transient tile errors don't kill the UI.
+      if ((e as { error?: { status?: number } }).error?.status === 404) setError('LOAD_FAILED')
+    })
     mapRef.current = map
     return () => { map.remove(); mapRef.current = null }
   }, [])
@@ -65,7 +67,7 @@ export function MapView({ locale }: { locale: string }) {
           properties: { id: s.id, nameEn: s.nameEn, themes: s.themes.join(',') },
         })),
       }
-      const src = map.getSource('spots') as mapboxgl.GeoJSONSource | undefined
+      const src = map.getSource('spots') as maplibregl.GeoJSONSource | undefined
       if (src) {
         src.setData(fc)
       } else {
@@ -102,7 +104,7 @@ export function MapView({ locale }: { locale: string }) {
             node.href = `/${locale}/spot/${id}`
             node.style.fontWeight = '600'
             node.textContent = name
-            new mapboxgl.Popup({ closeButton: true })
+            new maplibregl.Popup({ closeButton: true })
               .setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
               .setDOMContent(node)
               .addTo(map)

@@ -1,17 +1,16 @@
 import { test, expect } from '@playwright/test'
 
 test.describe('M1 — browse and read', () => {
-  test('home shows the theme filter and either the map canvas or the list fallback', async ({ page }) => {
+  test('home shows the theme filter and the MapLibre canvas', async ({ page }) => {
     await page.goto('/en')
     await expect(page.getByRole('button', { name: 'Hiking & Trekking' })).toBeVisible()
 
-    // The MapView component is dynamically imported. After mount, it either:
-    // (a) initializes Mapbox GL — `canvas.mapboxgl-canvas` appears; OR
-    // (b) detects no token / load failure — renders a "View list instead" link.
-    // Pass if either state is reached within 15s.
-    const canvas = page.locator('canvas.mapboxgl-canvas').first()
+    // MapLibre + OpenFreeMap render without a token. The canvas should appear
+    // shortly after the dynamic import + initial style load. The fallback is
+    // accepted only if OpenFreeMap is unreachable (rare).
+    const canvas = page.locator('canvas.maplibregl-canvas').first()
     const fallback = page.getByRole('link', { name: /view list instead/i })
-    await expect(canvas.or(fallback)).toBeVisible({ timeout: 15_000 })
+    await expect(canvas.or(fallback)).toBeVisible({ timeout: 20_000 })
   })
 
   test('list view filters by theme', async ({ page }) => {
