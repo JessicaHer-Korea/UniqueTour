@@ -1,8 +1,14 @@
-export default function HomePage() {
+import { ThemeFilter } from '@/components/map/ThemeFilter'
+import { MapViewDynamic } from '@/components/map/MapViewDynamic'
+
+export default async function HomePage({
+  params,
+}: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params
   return (
-    <main className="p-8">
-      <h1 className="text-2xl font-semibold">Jeju Tour</h1>
-      <p className="mt-2 text-neutral-600">Map coming up next.</p>
+    <main>
+      <ThemeFilter />
+      <MapViewDynamic locale={locale} />
     </main>
   )
 }
