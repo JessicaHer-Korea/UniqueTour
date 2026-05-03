@@ -19,7 +19,8 @@ export default async function ListPage({
     .limit(200)
 
   if (error) {
-    return <main className="p-4"><p className="text-red-700">DB error: {error.message}</p></main>
+    console.error('[list/page]', error)
+    return <main className="p-4"><p className="text-red-700">Something went wrong. Please try again.</p></main>
   }
 
   const filtered = (data ?? [])

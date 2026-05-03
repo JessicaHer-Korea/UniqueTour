@@ -98,9 +98,13 @@ export function MapView({ locale }: { locale: string }) {
             if (!f) return
             const id = (f.properties as { id?: string }).id
             const name = (f.properties as { nameEn?: string }).nameEn ?? ''
+            const node = document.createElement('a')
+            node.href = `/${locale}/spot/${id}`
+            node.style.fontWeight = '600'
+            node.textContent = name
             new mapboxgl.Popup({ closeButton: true })
               .setLngLat((f.geometry as GeoJSON.Point).coordinates as [number, number])
-              .setHTML(`<a href="/${locale}/spot/${id}" style="font-weight:600">${name}</a>`)
+              .setDOMContent(node)
               .addTo(map)
           })
         }

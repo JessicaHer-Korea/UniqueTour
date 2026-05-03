@@ -7,7 +7,10 @@ export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams
   const themes = sp.getAll('theme').filter(isThemeKey)
   const lngParam = sp.get('lng'); const latParam = sp.get('lat')
-  const radiusM  = Math.min(50_000, Number(sp.get('radius') || 50_000))
+  const rawRadius = Number(sp.get('radius'))
+  const radiusM = Number.isFinite(rawRadius) && rawRadius > 0
+    ? Math.min(80_000, rawRadius)
+    : 80_000
 
   const supa = await getServerSupabase()
 
@@ -18,7 +21,10 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'invalid_coords' }, { status: 400 })
     }
     const { data, error } = await supa.rpc('spots_near', { lng, lat, radius_m: radiusM })
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+    if (error) {
+      console.error('[/api/spots] rpc error', error)
+      return NextResponse.json({ error: 'internal_error' }, { status: 500 })
+    }
 
     const items = (data ?? [])
       .filter((row: { themes: string[] }) =>
@@ -38,7 +44,10 @@ export async function GET(req: NextRequest) {
     .limit(200)
 
   const { data, error } = await q
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  if (error) {
+    console.error('[/api/spots] select error', error)
+    return NextResponse.json({ error: 'internal_error' }, { status: 500 })
+  }
 
   const items = (data ?? [])
     .map((row) => {
