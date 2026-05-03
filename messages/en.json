@@ -1,0 +1,27 @@
+{
+  "header": {
+    "siteName": "Jeju Tour"
+  },
+  "themes": {
+    "nature": "Nature & Scenery",
+    "hiking": "Hiking & Trekking",
+    "food_cafe": "Local Food & Cafes",
+    "culture": "Culture & Heritage",
+    "wellness_beach": "Wellness & Beaches",
+    "hidden": "Hidden Gems"
+  },
+  "filter": {
+    "title": "Filter by theme",
+    "reset": "Reset",
+    "noMatches": "No spots match — try removing a filter."
+  },
+  "map": {
+    "openList": "View list instead",
+    "loadFailed": "Map failed to load. Switch to list view."
+  },
+  "spot": {
+    "address": "Address",
+    "themes": "Themes",
+    "noReviews": "Reviews coming soon."
+  }
+}
